@@ -9,7 +9,6 @@ class ObjProductos
     private $Precio;
     private $Cantidad;
     private $idp;
-
     private $pdo;
 
     public function __construct($pdo)
@@ -17,6 +16,7 @@ class ObjProductos
         $this->pdo = $pdo;
     }
 
+    // Método para asignar los datos requeridos
     public function DatosRequeridos(array $datos)
     {
         if (isset($datos["id"])) {
@@ -93,8 +93,31 @@ class ObjProductos
     }
 
     // LISTAR
-    public function listar()
+    public function listar($buscar = "")
     {
+        if($buscar != "")
+        {
+            $buscar = "%$buscar%";
+
+            $sql = "
+                SELECT *
+                FROM productos
+                WHERE codigo LIKE :buscar
+                OR producto LIKE :buscar
+                OR precio LIKE :buscar
+                OR cantidad LIKE :buscar
+                ORDER BY id DESC
+            ";
+
+            $stmt = $this->pdo->getConexion()->prepare($sql);
+
+            $stmt->bindValue(":buscar", $buscar);
+
+            $stmt->execute();
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+
         return $this->pdo->Arreglos(
             "SELECT * FROM productos ORDER BY id DESC"
         );
@@ -110,5 +133,18 @@ class ObjProductos
         );
 
         return $resultado;
+    }
+
+    // ELIMINAR
+    public function eliminar($id)
+    {
+        $condicion = [
+            "id" => $id
+        ];
+
+        return $this->pdo->deleteSeguro(
+            "productos",
+            $condicion
+        );
     }
 }

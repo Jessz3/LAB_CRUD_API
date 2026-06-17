@@ -1,3 +1,4 @@
+//Se ejecuta al cargar la página
 document.addEventListener("DOMContentLoaded", () => {
 
     listarProductos();
@@ -8,20 +9,32 @@ document.addEventListener("DOMContentLoaded", () => {
     document
         .getElementById("btnLimpiar")
         .addEventListener("click", limpiarFormulario);
+
+    document
+        .getElementById("buscar")
+        .addEventListener("keyup", buscarProductos);
 });
 
-
+// Determina si se va a guardar un nuevo producto o modificar uno existente
 function guardarModificar()
 {
-    let accion = "Guardar";
+    let accion;
 
-    if(document.getElementById("id").value !== "")
+    switch(document.getElementById("id").value)
     {
-        accion = "Modificar";
+        case "":
+            accion = "Guardar";
+        break;
+
+        default:
+            accion = "Modificar";
+        break;
     }
+
     enviarFormulario(accion);
 }
 
+// Envía el formulario al servidor para guardar o modificar un producto
 function enviarFormulario(accion)
 {
     const codigo = document.getElementById("codigo").value.trim();
@@ -56,6 +69,7 @@ function enviarFormulario(accion)
 
     const cantidadNum = parseInt(cantidad);
 
+    // Al crear un producto, la cantidad mínima es 1. Al editar, puede ser 0 o más.
     if (!esEdicion && cantidadNum < 1) {
         Swal.fire({
             icon: "warning",
@@ -76,6 +90,7 @@ function enviarFormulario(accion)
 
     let formData = new FormData();
 
+    // Agrega los datos del formulario al FormData
     formData.append("Accion", accion);
     formData.append("id", id);
     formData.append("codigo", codigo);
@@ -83,6 +98,7 @@ function enviarFormulario(accion)
     formData.append("precio", precio);
     formData.append("cantidad", cantidad);
 
+    // Envía la solicitud al servidor
     fetch("registrar.php", {
         method: "POST",
         body: formData
@@ -117,11 +133,13 @@ function enviarFormulario(accion)
     });
 }
 
-function listarProductos()
+// Lista los productos registrados en la tabla, con opción de búsqueda
+function listarProductos(busqueda = "")
 {
     let formData = new FormData();
 
     formData.append("Accion", "Listar");
+    formData.append("buscar", busqueda);
     fetch("registrar.php", {
         method: "POST",
         body: formData
@@ -152,14 +170,21 @@ function listarProductos()
                     <td>${producto.producto}</td>
                     <td>${producto.precio}</td>
                     <td>${producto.cantidad}</td>
-                    <td>
 
+                    <td>
                         <button
                             class="btn btn-warning btn-sm"
                             onclick="cargarProducto(${producto.id})">
                             Editar
                         </button>
+
+                        <button
+                            class="btn btn-danger btn-sm"
+                            onclick="eliminarProducto(${producto.id})">
+                            Eliminar
+                        </button>
                     </td>
+
                 </tr>
             `;
         });
@@ -170,6 +195,7 @@ function listarProductos()
 
 }
 
+// Carga los datos de un producto en el formulario para su edición
 function cargarProducto(id)
 {
     let formData = new FormData();
@@ -201,6 +227,54 @@ function cargarProducto(id)
 
 }
 
+// Elimina un producto después de confirmar la acción con el usuario
+function eliminarProducto(id)
+{
+    Swal.fire({
+        title: "¿Eliminar producto?",
+        icon: "warning",
+        showCancelButton: true
+    })
+    .then((result)=>{
+
+        if(result.isConfirmed)
+        {
+            let formData = new FormData();
+
+            formData.append("Accion","Eliminar");
+            formData.append("id",id);
+
+            fetch("registrar.php",{
+                method:"POST",
+                body:formData
+            })
+            .then(r=>r.json())
+            .then(data=>{
+
+                Swal.fire(
+                    "Correcto",
+                    data.message,
+                    "success"
+                );
+
+                listarProductos();
+            });
+        }
+    });
+}
+
+// Realiza una búsqueda de productos a medida que el usuario escribe en el campo de búsqueda
+function buscarProductos()
+{
+    const texto = document
+        .getElementById("buscar")
+        .value
+        .trim();
+
+    listarProductos(texto);
+}
+
+// Limpia el formulario y restablece el estado para agregar un nuevo producto
 function limpiarFormulario()
 {
     document.getElementById("frmProducto").reset();

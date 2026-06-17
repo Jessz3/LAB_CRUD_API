@@ -47,10 +47,19 @@ switch ($accion)
 
     break;
 
+    case "Eliminar":
+
+    $id = $_POST["id"] ?? 0;
+
+    $controlador->eliminarProducto($id);
+
+    break;
 
     case "Listar":
 
-        $controlador->listarProductos();
+    $buscar = $_POST["buscar"] ?? "";
+
+    $controlador->listarProductos($buscar);
 
     break;
 
@@ -66,4 +75,5 @@ switch ($accion)
         ]);
 
     break;
+
 }

@@ -1,5 +1,4 @@
 <?PHP
-//https://mailtrap.io/blog/php-form-validation/#How-to-validate-a-form-in-PHP-using-script
 class FormValidator {
     private $data;
     private $requiredFields = [];
@@ -10,7 +9,6 @@ class FormValidator {
 
     public function enviarDatos($postData) {
         $this->data = $postData;
-       // print_r($this->data);
     }
     public function setRequiredFields(array $fields) {
     $this->requiredFields = $fields;
@@ -18,17 +16,13 @@ class FormValidator {
     public function validate() {
         // Common validation rules
         $this->validateRequiredFields();
-        $this->validateNumerics(['precio', 'cantidad']); // 👈 Nuevo método
-        //$this->validateEmailFormat();
-        // Add more validation methods as needed
+        $this->validateNumerics(['precio', 'cantidad']); 
     }
 
     private function validateRequiredFields(){
-        // Check if required fields are present
         foreach ($this->requiredFields as $field) {
             
             if (!isset($this->data[$field]) || is_null($this->data[$field]) || $this->data[$field] === "" || $this->data[$field]=== 0) {
-                //throw new Exception("{$field} is required.");
                 $this->arrayErrores[$field] = "{$field} is required.";
                 $this->banderaError = true;
             }
@@ -54,9 +48,6 @@ class FormValidator {
     return $this->arrayErrores;
     }
 
-
-
-    // Define other validation methods...
 }
 
 

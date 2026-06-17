@@ -6,116 +6,181 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CRUD Productos</title>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link
+        rel="stylesheet"
+        href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 
-    <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
 <body>
 
-<div class="container mt-5">
+<div class="container mt-4">
 
-    <div class="card shadow">
+    <div class="row">
 
-        <div class="card-header bg-primary text-white">
-            <h3>Registro de Productos</h3>
+        <!-- FORMULARIO -->
+        <div class="col-lg-4">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="text-center mb-0">
+                        Registro de Productos
+                    </h4>
+                </div>
+
+                <div class="card-body">
+
+                    <form id="frmProducto">
+
+                        <input
+                            type="hidden"
+                            id="id"
+                            name="id">
+
+                        <div class="form-group">
+
+                            <label>Código</label>
+
+                            <input
+                                type="text"
+                                id="codigo"
+                                name="codigo"
+                                class="form-control"
+                                placeholder="Código">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Producto</label>
+
+                            <input
+                                type="text"
+                                id="producto"
+                                name="producto"
+                                class="form-control"
+                                placeholder="Nombre del producto">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Precio</label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                id="precio"
+                                name="precio"
+                                class="form-control"
+                                placeholder="Precio">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Cantidad</label>
+
+                            <input
+                                type="number"
+                                id="cantidad"
+                                name="cantidad"
+                                class="form-control"
+                                placeholder="Cantidad">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <button
+                                type="button"
+                                id="btnGuardar"
+                                class="btn btn-primary btn-block">
+
+                                Guardar
+
+                            </button>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <button
+                                type="button"
+                                id="btnLimpiar"
+                                class="btn btn-secondary btn-block">
+
+                                Limpiar
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
         </div>
 
-        <div class="card-body">
+        <!-- TABLA -->
+        <div class="col-lg-8">
 
-            <form id="frmProducto">
+            <div class="row">
 
-                <input type="hidden" id="id" name="id">
+                <div class="col-lg-6 ml-auto">
 
-                <div class="mb-3">
-                    <label class="form-label">Código</label>
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="codigo"
-                        name="codigo">
+                    <div class="form-group">
+
+                        <label>Buscar</label>
+
+                        <input
+                            type="text"
+                            id="buscar"
+                            class="form-control"
+                            placeholder="Buscar producto">
+
+                    </div>
+
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Producto</label>
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="producto"
-                        name="producto">
+            </div>
+
+            <div class="card shadow">
+
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">Listado de Productos</h4>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Precio</label>
-                    <input
-                        type="number"
-                        step="0.01"
-                        class="form-control"
-                        id="precio"
-                        name="precio"
-                        min="0.01"
-                        step="0.01">
+                <div class="card-body">
+
+                    <table class="table table-bordered table-hover">
+
+                        <thead class="thead-dark">
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Código</th>
+                                <th>Producto</th>
+                                <th>Precio</th>
+                                <th>Cantidad</th>
+                                <th>Acciones</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="tblProductos">
+
+                        </tbody>
+
+                    </table>
+
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Cantidad</label>
-                    <input
-                        type="number"
-                        class="form-control"
-                        id="cantidad"
-                        name="cantidad"
-                        min="0"
-                        step="1">
-                </div>
-
-                <button
-                    type="button"
-                    id="btnGuardar"
-                    class="btn btn-success">
-                    Guardar
-                </button>
-
-                <button
-                    type="button"
-                    id="btnLimpiar"
-                    class="btn btn-secondary">
-                    Limpiar
-                </button>
-
-            </form>
-
-        </div>
-
-    </div>
-
-    <div class="card shadow mt-4">
-
-        <div class="card-header bg-dark text-white">
-            <h4>Listado de Productos</h4>
-        </div>
-
-        <div class="card-body">
-
-            <table class="table table-bordered table-striped">
-
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Código</th>
-                        <th>Producto</th>
-                        <th>Precio</th>
-                        <th>Cantidad</th>
-                        <th>Acción</th>
-                    </tr>
-                </thead>
-
-                <tbody id="tblProductos">
-
-                </tbody>
-
-            </table>
+            </div>
 
         </div>
 
@@ -126,4 +191,5 @@
 <script src="js/script.js"></script>
 
 </body>
+
 </html>

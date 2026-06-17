@@ -6,27 +6,19 @@ require_once "Modelo/Productos.php";
 Class ProductoController{
 
 	private $db;
-	private $conn;
-	private $codigo;
-	private $producto;
-	private $precio;
-	private $cantidad;
-
 	private $misDatos;
-
 	Private $myProducto;
 
 	public function __construct(){
 
 		$this->db = new mod_db();
-		$this->conn = $this->db->getConexion();
 
 		$this->misDatos = new FormValidator();
 
 		$this->myProducto = new ObjProductos($this->db);
-
 	}
 
+	//CREAR PRODUCTO
 	public function crearProducto($data)
 	{
 		$this->misDatos->enviarDatos($data);
@@ -79,133 +71,150 @@ Class ProductoController{
 	}//fin de public function crearProducto
 
 
-		public function listarProductos(){
-			$resultados = $this->myProducto->listar();
-			if (count($resultados) > 0) {
-				//echo "Se encontraron " . count($resultados) . " registros.";
+	//LISTAR PRODUCTOS
+	public function listarProductos($buscar = ""){
+		$resultados = $this->myProducto->listar($buscar);
+		if (count($resultados) > 0) {
 
-					$product_arr = [];
-					$contador = 0;
-					//si usas fetchAll(PDO::FETCH_ASSOC)
+				$product_arr = [];
+				$contador = 0;
+				
+				foreach ($resultados as $row){
 					
-					foreach ($resultados as $row){
+					$contador = $contador + 1;
+					$product_item = [
+						"id"       => $row["id"],       
+						"producto" => $row["producto"],
+						"precio"   => $row["precio"],
+						"cantidad" => $row["cantidad"],
+						"codigo"   => $row["codigo"]
+
+					];
+					array_push($product_arr,$product_item);
+					}
 						
-						$contador = $contador + 1;
-						$product_item = [
-							"id"       => $row["id"],       // <-- 
-							"producto" => $row["producto"],
-							"precio"   => $row["precio"],
-							"cantidad" => $row["cantidad"],
-							"codigo"   => $row["codigo"]
+						http_response_code(200);
+						echo json_encode([
+								"success" => true,
+								"message" => "Productos encontrados",
+								"errors" => [],
+								"total" => $contador,
+								"data"  => $product_arr]);
+					
+		} else {
+				http_response_code(200);
+				echo json_encode([
+					"success" => true,
+					"message" => "No se encontraron productos",
+					"errors" => [],
+					"total" => 0,
+					"data" => []
+				]);
+		}
 
-						];
-						array_push($product_arr,$product_item);
-						}//fin del doreach;
-							
-							
-							http_response_code(200);
-       						echo json_encode([
-									"success" => true,
-    								"message" => "Productos encontrados",
-									"errors" => [],
-									"total" => $contador,
-									"data"  => $product_arr]);
-						
+	} //fin del método ListarProductos	
 
-			} else {
-					http_response_code(200);
-					echo json_encode([
-						"success" => true,
-						"message" => "No se encontraron productos",
-						"errors" => [],
-						"total" => 0,
-						"data" => []
-					]);
-			}
+	//EDITAR PRODUCTO
+	public function editarProducto($data)
+	{
+		$this->misDatos->enviarDatos($data);
 
-		} //fin del método ListarProductos	
+		$this->misDatos->setRequiredFields([
+			'id',
+			'codigo',
+			'producto',
+			'precio',
+			'cantidad'
+		]);
 
-		//EDITAR PRODUCTO
-		public function editarProducto($data)
-		{
-			$this->misDatos->enviarDatos($data);
+		$this->misDatos->validate();
 
-			$this->misDatos->setRequiredFields([
-				'id',
-				'codigo',
-				'producto',
-				'precio',
-				'cantidad'
+		if ($this->misDatos->getError()) {
+
+			http_response_code(400);
+
+			echo json_encode([
+				"success" => false,
+				"message" => "Los datos contienen errores",
+				"errors" => $this->misDatos->getErrorArray()
 			]);
 
-			$this->misDatos->validate();
-
-			if ($this->misDatos->getError()) {
-
-				http_response_code(400);
-
-				echo json_encode([
-					"success" => false,
-					"message" => "Los datos contienen errores",
-					"errors" => $this->misDatos->getErrorArray()
-				]);
-
-				return;
-			}
-
-			$this->myProducto->DatosRequeridos($data);
-
-			if ($this->myProducto->editar()) {
-
-				http_response_code(200);
-
-				echo json_encode([
-					"success" => true,
-					"message" => "Producto actualizado correctamente",
-					"errors" => []
-				]);
-
-			} else {
-
-				http_response_code(500);
-
-				echo json_encode([
-					"success" => false,
-					"message" => "No se pudo actualizar el producto",
-					"errors" => []
-				]);
-			}
+			return;
 		}
 
-		//BUSCAR PRODUCTO POR ID
-		public function buscarProducto($id)
+		$this->myProducto->DatosRequeridos($data);
+
+		if ($this->myProducto->editar()) {
+
+			http_response_code(200);
+
+			echo json_encode([
+				"success" => true,
+				"message" => "Producto actualizado correctamente",
+				"errors" => []
+			]);
+
+		} else {
+
+			http_response_code(500);
+
+			echo json_encode([
+				"success" => false,
+				"message" => "No se pudo actualizar el producto",
+				"errors" => []
+			]);
+		}
+	}
+
+	//BUSCAR PRODUCTO POR ID
+	public function buscarProducto($id)
+	{
+		$resultado = $this->myProducto->buscar($id);
+
+		if(count($resultado) > 0)
 		{
-			$resultado = $this->myProducto->buscar($id);
+			http_response_code(200);
 
-			if(count($resultado) > 0)
-			{
-				http_response_code(200);
+			echo json_encode([
+				"success" => true,
+				"message" => "Producto encontrado",
+				"errors" => [],
+				"data" => $resultado[0]
+			]);
 
-				echo json_encode([
-					"success" => true,
-					"message" => "Producto encontrado",
-					"errors" => [],
-					"data" => $resultado[0]
-				]);
+		} else {
 
-			} else {
+			http_response_code(404);
 
-				http_response_code(404);
-
-				echo json_encode([
-					"success" => false,
-					"message" => "Producto no encontrado",
-					"errors" => []
-				]);
-			}
+			echo json_encode([
+				"success" => false,
+				"message" => "Producto no encontrado",
+				"errors" => []
+			]);
 		}
+	}
 
+	//ELIMINAR PRODUCTO
+	public function eliminarProducto($id)
+	{
+		if($this->myProducto->eliminar($id))
+		{
+			echo json_encode([
+				"success" => true,
+				"message" => "Producto eliminado",
+				"errors" => []
+			]);
+		}
+		else
+		{
+			echo json_encode([
+				"success" => false,
+				"message" => "No se pudo eliminar",
+				"errors" => []
+			]);
+		}
+	}
 
-} //fin de la clase
+} 
 
 ?>
